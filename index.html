@@ -20,8 +20,9 @@
     3. Os dados de experiência, formação, contactos e idiomas
        já estão preenchidos. «O Provador» já tem ligação pública;
        os restantes projetos ainda não têm URLs públicos.
-    4. Para guardar em PDF: Ctrl+P → Guardar como PDF.
-       Os estilos de impressão já escondem a navegação e os botões.
+    4. Para guardar em PDF: Ctrl+P → Guardar como PDF (A4).
+       A impressão tem layout próprio: esconde navegação e botões,
+       mostra contactos no cabeçalho e cabe em 1–2 páginas.
     ============================================================
   -->
 
@@ -240,26 +241,144 @@
       *{transition:none!important}
     }
 
-    /* ---------- Impressão / PDF ---------- */
+    /* Elementos só para impressão/PDF (invisíveis no ecrã) */
+    .print-contact,.print-site{display:none}
+
+    /* ---------- Impressão / PDF (A4) ---------- */
     @media print{
-      @page{margin:16mm 15mm}
-      :root,html[data-theme="light"]{
-        --bg:#ffffff;--bg-2:#ffffff;--panel:#ffffff;--panel-2:#f4f4f4;
-        --ink:#111111;--ink-2:#2c2c2c;--muted:#555555;--line:#d8d8d8;
-        --accent:#c24e00;--accent-soft:#fdf1e7;--edit-bg:#fdf1e7;--edit-ink:#9a3f00;
+      @page{
+        size:A4 portrait;
+        margin:12mm 14mm 13mm;
+        @bottom-right{
+          content:counter(page) " / " counter(pages);
+          font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+          font-size:8pt;color:#8a8a8a;
+        }
       }
-      body{font-size:11.5pt;background:#fff;padding-bottom:0}
-      header.nav,.cta,.theme-btn{display:none!important}
-      .hero{padding:0 0 22px;overflow:visible}
-      .hero::before{display:none}
-      .hero-grid{gap:28px}
-      h1{font-size:30pt}
-      section{padding:26px 0 0}
-      .card,.project,.contact-card,.facts,.note{break-inside:avoid}
-      .entry{break-inside:avoid}
-      a{color:#111;text-decoration:none}
-      footer{margin-top:36px}
-      *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      :root,html[data-theme="dark"],html[data-theme="light"]{
+        --bg:#ffffff;--bg-2:#ffffff;--panel:#ffffff;--panel-2:#ffffff;
+        --ink:#16181d;--ink-2:#2b2f36;--muted:#555b64;--line:#dcdcdc;
+        --accent:#c24e00;--accent-soft:transparent;
+        --edit-bg:transparent;--edit-ink:#9a3f00;
+      }
+      *{
+        -webkit-print-color-adjust:economy;print-color-adjust:economy;
+        box-shadow:none!important;text-shadow:none!important;
+        transition:none!important;animation:none!important;
+      }
+      html,body{background:#ffffff!important}
+      body{
+        font-size:10pt;line-height:1.43;color:var(--ink);
+        padding:0;margin:0;
+      }
+      .wrap{max-width:none;margin:0;padding:0}
+
+      /* Esconder navegação, botões e decoração */
+      header.nav,.cta,.theme-btn,button,.kicker,.facts,.card h3 svg,.hero::before{
+        display:none!important;
+      }
+
+      /* Cabeçalho de impressão */
+      .hero{padding:0 0 10pt;border-bottom:1.6pt solid var(--accent);overflow:visible}
+      .hero-grid{display:block}
+      h1{font-size:23.5pt;line-height:1.05;letter-spacing:-.02em;margin:0 0 3pt;color:var(--ink)}
+      .role{font-size:11.5pt;margin:0;color:var(--ink-2)}
+      .role strong{color:var(--accent)}
+      .summary{font-size:10pt;max-width:none;margin:6pt 0 0;color:var(--ink-2)}
+      .print-contact{
+        display:block;margin:7pt 0 0;font-size:8.8pt;line-height:1.55;color:#33373f;
+      }
+      .print-contact a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+
+      /* Secções */
+      section{padding:9pt 0 0;scroll-margin-top:0}
+      .sec-head{margin-bottom:5pt;break-after:avoid;break-inside:avoid}
+      .sec-num{font-size:8.5pt;color:var(--accent);flex:none}
+      .sec-head h2{font-size:13pt;color:var(--ink);white-space:nowrap}
+      .sec-head::after{background:var(--line)}
+      .lead{max-width:none;color:var(--ink-2)}
+      .lead p{margin:0 0 4pt}
+      .lead p:last-child{margin-bottom:0}
+      .lead strong{color:var(--ink)}
+      p,li{orphans:3;widows:3}
+      h1,h2,h3{break-after:avoid;break-inside:avoid}
+
+      /* Cartões achatados: sem fundos nem caixas, só filetes */
+      .card,.project,.contact-card,.note{
+        background:transparent;border:0;border-radius:0;break-inside:avoid;
+      }
+      .skills{grid-template-columns:repeat(3,1fr);gap:12pt;break-inside:avoid}
+      .card{padding:6pt 0 0;border-top:.7pt solid var(--line)}
+      .card h3{font-size:10.5pt;margin:0 0 3pt;color:var(--ink)}
+      .card p{font-size:9.3pt;line-height:1.42;color:var(--muted);margin:0 0 4pt}
+
+      /* Etiquetas como linha de palavras-chave, sem pílulas */
+      .tags{gap:2pt 5pt}
+      .tags li,.interests li{
+        font-size:8.6pt;color:var(--ink-2);background:transparent;
+        border:0;border-radius:0;padding:0;
+      }
+      .tags li:not(:last-child)::after,.interests li:not(:last-child)::after{
+        content:" ·";color:#b5b5b5;font-weight:700;
+      }
+
+      /* Projetos */
+      .projects{display:block}
+      .project{display:block;padding:0 0 8pt;margin-bottom:8pt;border-bottom:.7pt solid var(--line)}
+      .project:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+      .project .kind{font-size:7.8pt;letter-spacing:.08em;color:var(--accent);margin:0 0 2pt}
+      .project h3{font-size:11.5pt;color:var(--ink)}
+      .project p.desc{font-size:9.8pt;max-width:none;margin:3pt 0 4pt;color:var(--ink-2)}
+      .project .plink{
+        margin:4pt 0 0;text-align:left;font-size:9pt;color:var(--muted);
+      }
+      .project .plink a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+
+      /* Experiência / formação */
+      .timeline{
+        display:block;border-left:1pt solid var(--line);
+        margin-left:4pt;padding-left:14pt;
+      }
+      .entry{break-inside:avoid;margin-bottom:8pt}
+      .entry:last-child{margin-bottom:0}
+      .entry::before{
+        left:-16.5pt;top:4pt;width:6pt;height:6pt;
+        background:#ffffff;border:1.2pt solid var(--accent);
+      }
+      .entry h3{font-size:10.8pt;margin:0;color:var(--ink)}
+      .entry .meta{font-size:8.8pt;margin:1pt 0 3pt;color:var(--muted)}
+      .entry ul{margin:2pt 0 0;color:var(--ink-2)}
+      .entry li{margin-bottom:0}
+      /* URL do Provador legível em papel junto à ligação da timeline */
+      .entry a[href="https://freedomoutdoor.pt/provador"]::after{
+        content:" (freedomoutdoor.pt/provador)";color:var(--muted);font-size:.92em;
+      }
+
+      /* Idiomas e interesses */
+      .two{grid-template-columns:1fr 1.4fr;gap:14pt;break-inside:avoid}
+      .lang{padding:4pt 0;border-bottom:.7pt solid var(--line);break-inside:avoid}
+      .lang b{font-size:10pt}
+      .lang span{font-size:9.3pt;color:var(--muted)}
+      .interests{gap:2pt 5pt}
+      .interests li{font-size:9.3pt}
+
+      /* Contacto */
+      .contact-grid{grid-template-columns:repeat(2,1fr);gap:7pt 14pt;break-inside:avoid}
+      .contact-card{padding:6pt 0 0;border-top:.7pt solid var(--line)}
+      .contact-card h3{font-size:7.8pt;letter-spacing:.1em;color:var(--muted);margin:0 0 2pt}
+      .contact-card p{font-size:9.8pt;color:var(--ink)}
+
+      /* Ligações: identificáveis em papel, sem sublinhado ruidoso */
+      a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+
+      /* Rodapé de impressão */
+      footer{
+        margin-top:13pt;border-top:.7pt solid var(--line);
+        padding:7pt 0 0;color:var(--muted);font-size:8.5pt;
+        break-inside:avoid;
+      }
+      .print-site{display:inline}
+      .print-site a{color:var(--muted)}
     }
   </style>
 </head>
@@ -293,6 +412,12 @@
             Construo workflows locais de IA, skills personalizadas para agentes e scripts de
             automação. Gosto de sistemas que controlo de ponta a ponta: do servidor
             self-hosted em casa aos jogos narrativos que desenho e programo.
+          </p>
+          <p class="print-contact">
+            Esmoriz, Portugal · Português nativo · Inglês fluente<br />
+            <a href="mailto:rubenmonteirocr@gmail.com">rubenmonteirocr@gmail.com</a> ·
+            <a href="https://github.com/rubenmonteirocr">github.com/rubenmonteirocr</a> ·
+            <a href="https://www.linkedin.com/in/ruben-monteiro-5aa3a2457">linkedin.com/in/ruben-monteiro-5aa3a2457</a>
           </p>
           <div class="cta">
             <a class="btn primary" href="#projetos">
@@ -546,7 +671,7 @@
 
   <footer>
     <div class="wrap foot-in">
-      <p>© <span id="year">2026</span> Ruben Monteiro · Esmoriz, Portugal</p>
+      <p>© <span id="year">2026</span> Ruben Monteiro · Esmoriz, Portugal<span class="print-site"> · <a href="https://rubenmonteirocr.github.io">rubenmonteirocr.github.io</a></span></p>
     </div>
   </footer>
 
