@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="icon" href="data:,">
 <title>FFA SHOWROOM</title>
 <style>
@@ -132,7 +132,8 @@
   #spinfill{height:100%;width:0%;border-radius:4px;
     background:repeating-linear-gradient(45deg,#cfd8e3 0 10px,#8d959e 10px 20px)}
   #topbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:7px 18px;
-    font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;
+    max-width:96vw;overflow:hidden;text-overflow:ellipsis}
   #topbar .me{color:#ffe259}
   #feed{position:absolute;top:12px;right:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;max-width:74vw}
   .feeditem{background:linear-gradient(180deg,rgba(255,253,244,.95),rgba(255,243,214,.95));
@@ -155,6 +156,17 @@
   #dead h2{font-size:42px;margin:0 0 6px;color:#fff;font-weight:800;transform:rotate(-2deg);
     -webkit-text-stroke:2px #17304d;text-shadow:0 5px 0 #17304d}
   #dead p{color:#fff;margin:0;font-size:19px;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .deadclasses{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+  .deadclass{border:3.5px solid #17304d;border-radius:16px;padding:8px 16px;text-align:center;
+    background:linear-gradient(180deg,#ffffff,#e3f4ff);color:#17304d;font-size:16px;font-weight:800;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 5px 0 #17304d}
+  .deadclass small{display:block;font-size:11.5px;font-weight:700;color:#3d5a78}
+  .deadclass.sel{background:linear-gradient(180deg,#fff7ae,#ffd93b);box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 5px 0 #17304d,0 0 0 3px #ff3d5e}
+  #deadclassmsg{margin-top:12px!important;font-size:16px!important}
+  #lobby .plist li{padding:6px 12px;font-size:15px}
+  #lobby label.f{margin:11px 0 5px}
+  #lobby .classcard{min-height:88px}
+  #lobby .row{align-items:flex-end}
   #board{position:fixed;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;padding:16px;
     background:rgba(21,101,192,.35)}
   #board .panel{width:min(530px,100%)}
@@ -232,7 +244,14 @@
   </div>
 </div>
 <div id="toast" class="plate"></div>
-<div id="dead" class="hidden"><h2 id="deadtitle">Foste abatido</h2><p id="deadsub"></p></div>
+<div id="dead" class="hidden"><h2 id="deadtitle">Foste abatido</h2><p id="deadsub"></p>
+  <div class="deadclasses" id="deadclasses">
+    <button type="button" class="deadclass" data-cls="espiao">🕵️ Espião<small>tecla 1 · SMG 45</small></button>
+    <button type="button" class="deadclass" data-cls="novato">⭐ Novato<small>tecla 2 · AR 30</small></button>
+    <button type="button" class="deadclass" data-cls="brutamontes">💪 Brutamontes<small>tecla 3 · minigun</small></button>
+  </div>
+  <p id="deadclassmsg"></p>
+</div>
 
 <div id="board" class="hidden"><div class="panel">
   <h1 id="boardtitle">Placar</h1>
@@ -258,10 +277,45 @@
   <p class="sub">Metem-te numa arena com público a torcer, painéis e luzes — e lutas contra
   todos por diversão, 2 a 8 jogadores. Mapa pequeno e cheio de ângulos: flanqueia,
   fecha distância ou troca tiros a meia distância. A ligação é direta entre
-  navegadores (WebRTC); quem cria a sala é o anfitrião.</p>
+  navegadores (WebRTC); quem cria a sala é o anfitrião. A classe, os bots
+  e a dificuldade escolhem-se já dentro da sala de espera.</p>
 
   <label class="f" for="name">O teu nome</label>
   <input type="text" id="name" maxlength="16" placeholder="Ex.: Ben" autocomplete="off">
+
+  <label class="f" for="sens">Sensibilidade do rato</label>
+  <input type="range" id="sens" min="0.3" max="3" step="0.1" value="1">
+
+  <div class="stack">
+    <button class="btn primary" id="btncreate">Criar sala<small>Código para os amigos · classe e bots escolhem-se na sala</small></button>
+    <div class="joinrow">
+      <input type="text" id="joincode" maxlength="5" placeholder="CÓDIGO" autocomplete="off" aria-label="Código da sala">
+      <button class="btn" id="btnjoin">Entrar</button>
+    </div>
+    <button class="btn orange" id="btnsolo">Jogar sozinho contra bots<small>Abre a sala de treino: classe, nº de bots e dificuldade</small></button>
+  </div>
+  <p class="err" id="menuerr"></p>
+
+  <div class="keys">
+    <b>W A S D</b> mover &nbsp; <b>Rato</b> mirar &nbsp; <b>Clique</b> disparar &nbsp; <b>Espaço</b> saltar<br>
+    <b>Shift</b> correr &nbsp; <b>F</b> corpo a corpo &nbsp; <b>R</b> recarregar &nbsp; <b>Tab</b> placar &nbsp; <b>Enter</b> chat &nbsp; <b>Esc</b> pausa<br>
+    <b>1</b> <b>2</b> <b>3</b> trocar de classe no próximo renascimento (ou toca nos botões quando morreres)<br>
+    🖱️ Se o cursor ficar visível, move o rato para mirar e encosta-o às bordas do ecrã para continuar a virar<br>
+    📱 <b>Telemóvel:</b> joystick para andar, arrasta para mirar — e segura <b>FOGO</b> e arrasta o botão (ou usa outro dedo) para mirar enquanto disparas<br>
+    🕵️ <b>Espião:</b> SMG de 45 balas, flanqueia e ataca pelas costas &nbsp;·&nbsp; ⭐ <b>Novato:</b> AR equilibrada &nbsp;·&nbsp; 💪 <b>Brutamontes:</b> segura o gatilho para a minigun rodar antes de disparar<br>
+    ⚪ Todos os jogadores são <b>cinza</b> contra a arena colorida — distingue-os pela silhueta: balaclava, chapéu ou careca com minigun<br>
+    🏟️ O palco central dá as melhores linhas — e deixa-te exposto a toda a gente
+  </div>
+</div></div>
+
+<!-- LOBBY -->
+<div class="screen hidden" id="lobby"><div class="panel">
+  <h1 id="lobbytitle">★ Sala de espera ★</h1>
+  <div class="codebox" id="codebox">
+    <div class="code" id="roomcode">·····</div>
+    <p>Partilha este código com os teus amigos (2 a 8 jogadores).</p>
+    <button class="btn" id="btncopy" style="width:auto;margin:0 auto;padding:10px 22px;min-height:44px">Copiar código</button>
+  </div>
 
   <label class="f">Escolhe a tua classe</label>
   <div class="classes" id="classes">
@@ -277,43 +331,19 @@
   </div>
 
   <div class="row">
-    <div><label class="f" for="fraglimit">Frags para vencer</label>
-      <select id="fraglimit"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+    <div><label class="f" for="difficulty">Dificuldade dos bots</label>
+      <select id="difficulty">
+        <option value="facil">Fácil</option>
+        <option value="normal" selected>Normal</option>
+        <option value="dificil">Difícil</option>
+        <option value="insano">Insano</option>
+      </select></div>
     <div><label class="f" for="botcount">Bots</label>
       <select id="botcount"><option>0</option><option>1</option><option>2</option><option selected>3</option><option>5</option><option>7</option></select></div>
-    <div><label class="f" for="sens">Rato</label>
-      <input type="range" id="sens" min="0.3" max="3" step="0.1" value="1"></div>
+    <div><label class="f" for="fraglimit">Frags para vencer</label>
+      <select id="fraglimit"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
   </div>
 
-  <div class="stack">
-    <button class="btn primary" id="btncreate">Criar sala<small>Gera um código para os teus amigos entrarem</small></button>
-    <div class="joinrow">
-      <input type="text" id="joincode" maxlength="5" placeholder="CÓDIGO" autocomplete="off" aria-label="Código da sala">
-      <button class="btn" id="btnjoin">Entrar</button>
-    </div>
-    <button class="btn orange" id="btnsolo">Jogar sozinho contra bots<small>Treino imediato, sem rede</small></button>
-  </div>
-  <p class="err" id="menuerr"></p>
-
-  <div class="keys">
-    <b>W A S D</b> mover &nbsp; <b>Rato</b> mirar &nbsp; <b>Clique</b> disparar &nbsp; <b>Espaço</b> saltar<br>
-    <b>Shift</b> correr &nbsp; <b>F</b> corpo a corpo &nbsp; <b>R</b> recarregar &nbsp; <b>Tab</b> placar &nbsp; <b>Enter</b> chat &nbsp; <b>Esc</b> pausa<br>
-    🖱️ Se o cursor ficar visível, move o rato para mirar e encosta-o às bordas do ecrã para continuar a virar<br>
-    📱 <b>Telemóvel:</b> joystick para andar, arrasta para mirar — e segura <b>FOGO</b> e arrasta o botão (ou usa outro dedo) para mirar enquanto disparas<br>
-    🕵️ <b>Espião:</b> SMG de 45 balas, flanqueia e ataca pelas costas &nbsp;·&nbsp; ⭐ <b>Novato:</b> AR equilibrada &nbsp;·&nbsp; 💪 <b>Brutamontes:</b> segura o gatilho para a minigun rodar antes de disparar<br>
-    ⚪ Todos os jogadores são <b>cinza</b> contra a arena colorida — distingue-os pela silhueta: balaclava, chapéu ou careca com minigun<br>
-    🏟️ O palco central dá as melhores linhas — e deixa-te exposto a toda a gente
-  </div>
-</div></div>
-
-<!-- LOBBY -->
-<div class="screen hidden" id="lobby"><div class="panel">
-  <h1>★ Sala de espera ★</h1>
-  <div class="codebox">
-    <div class="code" id="roomcode">·····</div>
-    <p>Partilha este código com os teus amigos (2 a 8 jogadores).</p>
-    <button class="btn" id="btncopy" style="width:auto;margin:0 auto;padding:10px 22px;min-height:44px">Copiar código</button>
-  </div>
   <ul class="plist" id="lobbyplayers"></ul>
   <p class="status" id="lobbystatus"></p>
   <div class="stack">
@@ -382,6 +412,29 @@ function weaponOf(cls){return (CLASSES[cls]||CLASSES.novato).weapon;}
 function magOf(cls){return weaponOf(cls).mag;}
 function classBulk(c){return c==="brutamontes"?1.22:(c==="espiao"?.88:1);}
 function classArmBulk(c){return c==="brutamontes"?1.45:(c==="espiao"?.85:1);}
+/* dificuldade dos bots, escolhida na sala: mexe a sério na reação,
+   precisão/dispersão, cadência, velocidade, agressividade (distância a
+   que fecham e recuam), strafing e corpo a corpo. */
+var DIFFS={
+  facil:{name:"Fácil",icon:"🌱",react:[650,1050],spread:2.3,aimErr:.95,
+    cadence:[2.7,3.9],speed:.80,strafe:.35,strafeThink:[900,1600],
+    aggro:.55,retreat:-1.0,farMul:1.25,engage:22,
+    meleeRange:1.6,meleeCd:[900,1400],meleeChance:.45},
+  normal:{name:"Normal",icon:"⭐",react:[250,500],spread:1,aimErr:.5,
+    cadence:[1.7,2.6],speed:.94,strafe:.8,strafeThink:[500,1200],
+    aggro:1,retreat:-.7,farMul:1,engage:40,
+    meleeRange:2.1,meleeCd:[500,900],meleeChance:1},
+  dificil:{name:"Difícil",icon:"🔥",react:[170,320],spread:.62,aimErr:.30,
+    cadence:[1.25,1.8],speed:1.0,strafe:1.0,strafeThink:[350,700],
+    aggro:1.25,retreat:-.45,farMul:.85,engage:48,
+    meleeRange:2.3,meleeCd:[380,650],meleeChance:.9},
+  insano:{name:"Insano",icon:"💀",react:[70,160],spread:.38,aimErr:.16,
+    cadence:[1.02,1.35],speed:1.08,strafe:1.25,strafeThink:[220,450],
+    aggro:1.5,retreat:-.25,farMul:.7,engage:70,
+    meleeRange:2.5,meleeCd:[300,500],meleeChance:1}
+};
+function diffOf(){return DIFFS[G.difficulty]||DIFFS.normal;}
+function diffLabel(){var d=diffOf();return d.icon+" "+d.name;}
 /* obstáculos: x,z,largura,profundidade,altura,rotação,tipo.
    addSym repete cada peça nos 4 quadrantes (rotação de 90°) para o mapa
    ser justo de qualquer lado. Tipos: stage, screen, ramp, pillar, pad
@@ -1064,6 +1117,7 @@ var G={
   mode:"menu", /* menu | lobby | playing | ended */
   role:null,   /* solo | host | client */
   myId:null, roomCode:null, fragLimit:10, sens:1,
+  difficulty:"normal", botCount:3, pendingClass:null,
   players:{}, myClass:"novato",
   peer:null, conns:{}, hostConn:null,
   started:false, winner:null
@@ -1287,7 +1341,7 @@ function makePlayerMesh(p){
 function newPlayer(id,name,colorIdx,isBot,cls){
   var p={id:id,name:name,colorIdx:colorIdx,isBot:!!isBot,cls:CLASSES[cls]?cls:"novato",lastMelee:0,
     pos:new THREE.Vector3(0,0,0),yaw:0,pitch:0,hp:100,alive:true,
-    frags:0,deaths:0,lastShot:0,respawnAt:0,mesh:null,
+    frags:0,deaths:0,lastShot:0,respawnAt:0,mesh:null,pendingCls:null,
     tx:0,ty:0,tz:0,tyaw:0,tpitch:0, /* client interpolation targets */
     /* estado de animação cartoon (derivado de posição/eventos, igual
        para bots, remotos e anfitrião) */
@@ -1330,7 +1384,24 @@ function spawnPoint(exceptId){
   });
   return best;
 }
+/* troca de classe: reconstrói o boneco (silhueta/arma da nova classe).
+   Na sala é imediata; a meio da partida fica em pendingCls e só entra
+   no renascimento, para não partir vida/munições a meio do combate. */
+function setPlayerClass(p,cls){
+  if(!CLASSES[cls]||p.cls===cls)return;
+  p.cls=cls;
+  if(p.mesh)scene.remove(p.mesh);
+  p.mesh=makePlayerMesh(p);
+  p.mesh.scale.setScalar(classOf(p).scale);
+  p.mesh.position.copy(p.pos);p.mesh.rotation.y=p.yaw;
+  if(p.id===G.myId){
+    G.myClass=cls;me.cls=cls;me.maxHp=classOf(p).hp;
+    refreshLocalClassVisuals();syncClassCards();
+  }
+}
 function respawn(p){
+  if(p.pendingCls){var pc=p.pendingCls;p.pendingCls=null;setPlayerClass(p,pc);
+    if(p.id===G.myId)G.pendingClass=null;}
   var s=spawnPoint(p.id);
   p.pos.set(s[0],0,s[1]);p.hp=classOf(p).hp;p.alive=true;p.respawnAt=0;
   p.ammo=magOf(p.cls);p.spin=0;p.reloadUntil=0;
@@ -1985,13 +2056,13 @@ function resetMatch(){
   playerList().forEach(function(p){p.frags=0;p.deaths=0;respawn(p);});
   G.mode="playing";G.winner=null;G.started=true;
   sendSnapshot(); /* posições primeiro: pop de spawn no sítio certo */
-  hostEvent({kind:"start",fragLimit:G.fragLimit});
+  hostEvent({kind:"start",fragLimit:G.fragLimit,difficulty:G.difficulty});
 }
 
 /* ================= bots (host / solo) ================= */
 function botEye(p){return new THREE.Vector3(p.pos.x,p.pos.y+1.55,p.pos.z);}
 function updateBot(p,dt){
-  var now=performance.now();
+  var now=performance.now(),D=diffOf();
   if(!p.alive){p.spin=0;return;}
   var eye=botEye(p),target=null,targetD=1e9;
   playerList().forEach(function(q){
@@ -1999,21 +2070,23 @@ function updateBot(p,dt){
     var d=p.pos.distanceTo(q.pos);
     if(d<targetD&&hasLOS(eye,new THREE.Vector3(q.pos.x,q.pos.y+1.2,q.pos.z))){target=q;targetD=d;}
   });
-  var moveX=0,moveZ=0,speed=classOf(p).walk*.94;
+  var moveX=0,moveZ=0,speed=classOf(p).walk*D.speed;
   var wpn=weaponOf(p.cls);
   if(p.reloadUntil&&now>=p.reloadUntil){p.reloadUntil=0;p.ammo=wpn.mag;}
   if(target){
     var dx=target.pos.x-p.pos.x,dz=target.pos.z-p.pos.z;
     p.yaw=Math.atan2(-dx,-dz);
     p.pitch=Math.atan2((target.pos.y+1.2)-(p.pos.y+1.55),Math.hypot(dx,dz));
-    if(now>p.bot.think){p.bot.think=now+rand(500,1200);p.bot.strafe=Math.random()<.5?-1:1;}
+    if(now>p.bot.think){p.bot.think=now+rand(D.strafeThink[0],D.strafeThink[1]);
+      p.bot.strafe=Math.random()<.5?-1:1;}
     var fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw);
-    /* distância preferida por classe: Espião cola, Brutamontes avança */
-    var far=p.cls==="espiao"?8.5:p.cls==="brutamontes"?11:13;
+    /* distância preferida por classe: Espião cola, Brutamontes avança;
+       a dificuldade fecha (agressivo) ou afasta (tímido) essa distância */
+    var far=(p.cls==="espiao"?8.5:p.cls==="brutamontes"?11:13)*D.farMul;
     var near=p.cls==="espiao"?4:6;
-    var want=targetD>far?1:(targetD<near?-0.7:0);
-    moveX=fx*want+(-fz)*p.bot.strafe*.8;
-    moveZ=fz*want+(fx)*p.bot.strafe*.8;
+    var want=targetD>far?D.aggro:(targetD<near?D.retreat:0);
+    moveX=fx*want+(-fz)*p.bot.strafe*D.strafe;
+    moveZ=fz*want+(fx)*p.bot.strafe*D.strafe;
     /* minigun do bot também precisa de rodar antes de disparar */
     if(wpn.spinUp){
       var wasSpin=p.spin;
@@ -2024,16 +2097,21 @@ function updateBot(p,dt){
       if(wasSpin<1&&p.spin>=1&&me.pos.distanceTo(p.pos)<26)SFX.spinReady();
       if(p.spin>.4)speed*=.74; /* pesado com os canos a rodar */
     }
-    if(targetD<2.1&&now>p.bot.react){p.bot.react=now+rand(500,900);applyMelee(p);}
-    else if(now>p.bot.react&&targetD<40&&!p.reloadUntil&&p.spin>=(wpn.spinUp?1:0)){
+    if(targetD<D.meleeRange&&now>p.bot.react){
+      p.bot.react=now+rand(D.meleeCd[0],D.meleeCd[1]);
+      if(Math.random()<D.meleeChance)applyMelee(p);
+    }
+    else if(now>p.bot.react&&targetD<D.engage&&!p.reloadUntil&&p.spin>=(wpn.spinUp?1:0)){
       if(p.ammo<=0){p.reloadUntil=now+wpn.reload;}
       else if(now>=p.bot.nextShot){
         /* cadência da arma, com a imprecisão humana do bot */
-        p.bot.nextShot=now+wpn.interval*rand(1.7,2.6);
+        p.bot.nextShot=now+wpn.interval*rand(D.cadence[0],D.cadence[1]);
         p.ammo--;
-        var aim=new THREE.Vector3(target.pos.x+rand(-.5,.5),target.pos.y+rand(.9,1.6),target.pos.z+rand(-.5,.5));
+        var aim=new THREE.Vector3(target.pos.x+rand(-D.aimErr,D.aimErr),
+          target.pos.y+1.25+rand(-D.aimErr*.7,D.aimErr*.7),
+          target.pos.z+rand(-D.aimErr,D.aimErr));
         var dir=aim.sub(eye).normalize();
-        var spread=(0.012+targetD*0.0011)*(p.cls==="novato"?1:1.45);
+        var spread=(0.012+targetD*0.0011)*(p.cls==="novato"?1:1.45)*D.spread;
         dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);
         applyShot(p,eye,dir);
         if(p.ammo<=0)p.reloadUntil=now+wpn.reload;
@@ -2041,7 +2119,7 @@ function updateBot(p,dt){
     }
   }else{
     p.spin=Math.max(0,p.spin-dt*1.6); /* canos param sem alvo */
-    p.bot.react=now+rand(250,500); /* reaction delay on acquiring */
+    p.bot.react=now+rand(D.react[0],D.react[1]); /* tempo de reação */
     var wx=p.bot.tx-p.pos.x,wz=p.bot.tz-p.pos.z;
     if(Math.hypot(wx,wz)<2||now>p.bot.think){
       p.bot.think=now+rand(2500,5000);
@@ -2087,9 +2165,8 @@ function applySnapshot(list){
       p.anim.px=sp.x;p.anim.py=sp.y;p.anim.pz=sp.z;
       p.anim.wasAlive=sp.alive;if(!sp.alive)p.anim.deadAt=performance.now()-9999;
       G.players[sp.id]=p;}
-    if(sp.cls&&p.cls!==sp.cls){p.cls=sp.cls;
-      scene.remove(p.mesh);p.mesh=makePlayerMesh(p);
-      p.mesh.scale.setScalar(classOf(p).scale);}
+    if(sp.cls&&p.cls!==sp.cls){setPlayerClass(p,sp.cls);
+      if(sp.id===G.myId&&sp.alive)G.pendingClass=null;}
     p.name=sp.name;p.hp=sp.hp;p.alive=sp.alive;p.frags=sp.frags;p.deaths=sp.deaths;
     p.tx=sp.x;p.ty=sp.y;p.tz=sp.z;p.tyaw=sp.yaw;p.tpitch=sp.pitch;
     /* respawn/teleporte: salta direto, sem deslizar pela arena */
@@ -2100,6 +2177,7 @@ function applySnapshot(list){
       if(!sp.alive&&me.alive){me.alive=false;deathCamAt=performance.now();}
       me.cls=sp.cls||me.cls;me.maxHp=classOf({cls:me.cls}).hp;
       if(sp.alive&&!me.alive){ /* respawned by host */
+        G.pendingClass=null;syncClassCards();
         me.alive=true;me.pos.set(sp.x,sp.y,sp.z);me.vel.set(0,0,0);
         me.yaw=sp.yaw;me.pitch=0;me.ammo=magOf(me.cls);me.reloading=0;updateAmmo();
         $("dead").classList.add("hidden");
@@ -2189,6 +2267,7 @@ function handleEvent(ev){
       me.alive=false;me.deadUntil=performance.now()+3000;deathCamAt=nowEv;
       $("deadtitle").textContent="Foste abatido por "+pname(ev.killer)+"!";
       $("deadsub").textContent="A renascer em 3…";
+      syncClassCards();
       $("dead").classList.remove("hidden");
     }
     if(ev.killer===G.myId)toast(ev.backstab?"PELAS COSTAS! 🗡️":ev.melee?"KO! 👊":ev.head?"HEADSHOT! 💥":"Eliminação! ⭐",1400);
@@ -2210,7 +2289,10 @@ function handleEvent(ev){
   else if(ev.kind==="join"){feed("<b>"+esc(ev.name)+"</b> entrou na arena");updateLobby();}
   else if(ev.kind==="leave"){feed("<b>"+esc(ev.name)+"</b> saiu");updateLobby();}
   else if(ev.kind==="start"){
-    G.fragLimit=ev.fragLimit;G.mode="playing";G.started=true;G.winner=null;
+    G.fragLimit=ev.fragLimit;
+    if(DIFFS[ev.difficulty])G.difficulty=ev.difficulty;
+    applySettingsToUI();
+    G.mode="playing";G.started=true;G.winner=null;
     $("board").classList.add("hidden");
     /* todos saltam para dentro da arena ao mesmo tempo */
     playerList().forEach(function(p){
@@ -2230,7 +2312,8 @@ function handleEvent(ev){
     }
     enterGameUI();
     spawnFxLocal();
-    toast("Primeiro a "+G.fragLimit+" frags vence! 🏁",2600);
+    toast("Primeiro a "+G.fragLimit+" frags vence! 🏁"+
+      (playerList().some(function(p){return p.isBot;})?" Bots: "+diffLabel():""),2600);
     updateTopbar();
   }
   else if(ev.kind==="end"){
@@ -2245,7 +2328,9 @@ function updateTopbar(){
   var mine=G.players[G.myId];
   var leader=list[0];
   $("topbar").innerHTML="🏆 "+esc(leader.name)+" "+leader.frags+"/"+G.fragLimit+
-    (mine?' &nbsp;·&nbsp; <span class="me">Tu: '+mine.frags+" frags</span>":"");
+    (mine?' &nbsp;·&nbsp; <span class="me">Tu: '+mine.frags+" frags</span>":"")+
+    (list.some(function(p){return p.isBot;})?
+      ' &nbsp;·&nbsp; 🤖 '+diffLabel():"");
 }
 function boardHTML(){
   return sortedPlayers().map(function(p){
@@ -2270,23 +2355,63 @@ function showEndBoard(){
   var w=G.players[G.winner];
   var canRestart=(G.role==="host"||G.role==="solo");
   showBoard(w?(w.id===G.myId?"🏆 Ganhaste!":"🏆 "+w.name+" venceu!"):"Fim da partida",
-    "Primeiro a "+G.fragLimit+" frags. Placar final:",
+    "Primeiro a "+G.fragLimit+" frags"+
+    (playerList().some(function(p){return p.isBot;})?" · Bots: "+diffLabel():"")+
+    ". Placar final:",
     [{label:canRestart?"Jogar outra vez":"À espera que o anfitrião reinicie…",
       primary:true,disabled:!canRestart,fn:function(){if(canRestart)resetMatch();}},
      {label:"Voltar ao menu",fn:leaveGame}]);
 }
+/* definições da partida, escolhidas dentro da sala (anfitrião/solo;
+   clientes veem os valores sincronizados, sem poder mexer) */
+function readLobbySettings(){
+  G.difficulty=DIFFS[$("difficulty").value]?$("difficulty").value:"normal";
+  G.botCount=clamp(parseInt($("botcount").value,10)||0,0,7);
+  G.fragLimit=parseInt($("fraglimit").value,10)||10;
+}
+function applySettingsToUI(){
+  $("difficulty").value=G.difficulty;
+  $("botcount").value=String(G.botCount);
+  $("fraglimit").value=String(G.fragLimit);
+  var locked=(G.role==="client");
+  $("difficulty").disabled=locked;
+  $("botcount").disabled=locked;
+  $("fraglimit").disabled=locked;
+}
+function onLobbySettingsChange(){
+  if(G.role!=="host"&&G.role!=="solo")return;
+  readLobbySettings();
+  syncBots();
+  updateLobby();
+  if(G.role==="host"){
+    broadcast({t:"settings",difficulty:G.difficulty,botCount:G.botCount,
+      fragLimit:G.fragLimit});
+    sendSnapshot();
+  }
+}
 function updateLobby(){
   var list=playerList();
+  var bots=list.filter(function(p){return p.isBot;}).length;
   $("lobbyplayers").innerHTML=list.map(function(p){
     return '<li><span class="dot" style="background:'+GREY.css+'"></span>'+esc(p.name)+
       '<span class="tag">'+classOf(p).icon+" "+classOf(p).name+(p.id===G.myId?" · tu":(p.isBot?" · bot":""))+"</span></li>";
   }).join("")||'<li>A ligar…</li>';
-  if(G.role==="host"){
-    $("lobbystatus").textContent=list.length+" jogador(es) na sala · primeiro a "+G.fragLimit+" frags"+
-      " · bots definidos: "+$("botcount").value;
+  applySettingsToUI();
+  syncClassCards();
+  if(G.role==="solo"){
+    $("lobbystatus").textContent="Treino a solo · "+bots+" bot(s) "+diffLabel()+
+      " · primeiro a "+G.fragLimit+" frags. Escolhe a classe e começa!";
     $("btnstart").classList.remove("hidden");
+    $("btnstart").disabled=false;
+  }else if(G.role==="host"){
+    $("lobbystatus").textContent=list.length+" na sala ("+bots+" bot(s) "+diffLabel()+
+      ") · primeiro a "+G.fragLimit+" frags"+
+      (netOpened?"": " · a criar a sala…");
+    $("btnstart").classList.remove("hidden");
+    $("btnstart").disabled=!netOpened;
   }else if(G.role==="client"){
-    $("lobbystatus").textContent="Ligado! À espera que o anfitrião comece a partida…";
+    $("lobbystatus").textContent="Ligado! Escolhe a tua classe — o anfitrião começa a partida. "+
+      bots+" bot(s) "+diffLabel()+" · primeiro a "+G.fragLimit+" frags.";
     $("btnstart").classList.add("hidden");
   }
 }
@@ -2307,21 +2432,57 @@ function showScreen(id){
   uiScreen=id;
   ["menu","lobby","pause"].forEach(function(s){$(s).classList.toggle("hidden",s!==id);});
 }
+function refreshLocalClassVisuals(){
+  /* arma em primeira pessoa e mangas/punho cinza, por classe */
+  setViewWeapon(me.cls);
+  if(vmSleeveMat)vmSleeveMat.color.setHex(GREY.suit);
+  if(fistMat)fistMat.color.setHex(me.cls==="brutamontes"?GREY.dark:GREY.head);
+  if(fistDagger)fistDagger.visible=me.cls==="espiao";
+  if(fist)fist.scale.setScalar(me.cls==="brutamontes"?1.45:1);
+  updateAmmo();
+}
+function syncClassCards(){
+  document.querySelectorAll("#classes .classcard").forEach(function(c){
+    c.classList.toggle("sel",c.getAttribute("data-cls")===G.myClass);});
+  var deadSel=G.pendingClass||me.cls;
+  document.querySelectorAll("#deadclasses .deadclass").forEach(function(c){
+    c.classList.toggle("sel",c.getAttribute("data-cls")===deadSel);});
+  var msg=$("deadclassmsg");
+  if(msg)msg.textContent=G.pendingClass?
+    "Vais renascer como "+CLASSES[G.pendingClass].icon+" "+CLASSES[G.pendingClass].name:
+    "Troca de classe para o renascimento (teclas 1 · 2 · 3)";
+}
+/* escolher classe: na sala muda já (e sincroniza para todos); durante a
+   partida fica marcada para o próximo renascimento. */
+function chooseClass(cls){
+  if(!CLASSES[cls])return;
+  audio();beep(740,.07,"sine",.10,220);
+  G.myClass=cls;syncClassCards();
+  var mine=G.players[G.myId];
+  if(G.mode==="lobby"){
+    if(mine){setPlayerClass(mine,cls);mine.hp=classOf(mine).hp;mine.ammo=magOf(cls);}
+    if(G.role==="client"){
+      if(G.hostConn&&G.hostConn.open)G.hostConn.send({t:"class",cls:cls});
+    }else if(G.role==="host"){sendSnapshot();}
+    updateLobby();
+  }else if(G.mode==="playing"||G.mode==="ended"){
+    G.pendingClass=cls;syncClassCards();
+    if(G.role==="client"){
+      if(G.hostConn&&G.hostConn.open)G.hostConn.send({t:"class",cls:cls});
+    }else if(mine){mine.pendingCls=cls;}
+    if(me.alive)toast("Vais renascer como "+CLASSES[cls].icon+" "+CLASSES[cls].name,1800);
+  }
+}
 function enterGameUI(){
   showScreen(null);
   $("hud").classList.remove("hidden");
   if(IS_TOUCH)$("touch").classList.remove("hidden");
   gun.visible=true;
-  /* arma em primeira pessoa e mangas/punho cinza, por classe */
   var mine=G.players[G.myId];
   if(mine){me.cls=mine.cls;me.maxHp=classOf(mine).hp;
     if(G.role!=="client")me.hp=mine.hp;}
-  setViewWeapon(me.cls);
-  updateAmmo();resetRecoil();
-  if(vmSleeveMat)vmSleeveMat.color.setHex(GREY.suit);
-  if(fistMat)fistMat.color.setHex(me.cls==="brutamontes"?GREY.dark:GREY.head);
-  if(fistDagger)fistDagger.visible=me.cls==="espiao";
-  if(fist)fist.scale.setScalar(me.cls==="brutamontes"?1.45:1);
+  refreshLocalClassVisuals();
+  resetRecoil();
   updateTopbar();
   mousePos=null;mouseInWin=false;
   document.body.classList.add("playing");
@@ -2387,21 +2548,56 @@ function lockPointer(force){
     catch(e2){lockFailed();}
   }
 }
+/* bots sempre de classes diferentes: cada bot novo fica com a classe
+   menos usada entre os bots (uma de cada antes de repetir) */
+function nextBotClass(){
+  var counts={espiao:0,novato:0,brutamontes:0};
+  playerList().forEach(function(p){if(p.isBot)counts[p.cls]++;});
+  var order=["espiao","brutamontes","novato"],best=order[0];
+  order.forEach(function(c){if(counts[c]<counts[best])best=c;});
+  return best;
+}
 function addBots(count){
-  var names=BOT_NAMES.slice();
   for(var i=0;i<count&&playerList().length<8;i++){
-    var id="bot"+i+"-"+Math.random().toString(36).slice(2,7);
-    var botCls=["novato","espiao","brutamontes"][i%3];
-    var p=newPlayer(id,names[i%names.length],freeColor(),true,botCls);
+    var used={};playerList().forEach(function(p){used[p.name]=1;});
+    var name=BOT_NAMES.filter(function(n){return !used[n];})[0]||
+      BOT_NAMES[playerList().length%BOT_NAMES.length];
+    var id="bot-"+Math.random().toString(36).slice(2,9);
+    var p=newPlayer(id,name,freeColor(),true,nextBotClass());
     G.players[id]=p;respawn(p);
   }
 }
-function startSolo(){
+/* mantém o nº de bots pedido na sala (sem passar dos 8 no total) */
+function syncBots(){
+  if(G.role!=="host"&&G.role!=="solo")return;
+  var humans=playerList().filter(function(p){return !p.isBot;}).length;
+  var target=clamp(G.botCount,0,Math.max(0,8-humans));
+  var bots=playerList().filter(function(p){return p.isBot;});
+  while(bots.length>target){removePlayer(bots.pop().id);}
+  if(bots.length<target)addBots(target-bots.length);
+}
+/* solo também passa pela sala de espera: classe, bots e dificuldade
+   escolhem-se lá dentro, só depois se começa */
+function openSoloLobby(){
   audio();cleanupNet();clearPlayers();
-  G.role="solo";G.myId="me";G.fragLimit=parseInt($("fraglimit").value,10);
+  G.role="solo";G.myId="me";G.mode="lobby";G.started=false;G.winner=null;
+  G.pendingClass=null;
+  readLobbySettings();
+  if(G.botCount<1){G.botCount=3;}
   var p=newPlayer("me",myName(),0,false,G.myClass);G.players.me=p;respawn(p);
-  addBots(parseInt($("botcount").value,10)||3);
-  G.mode="playing";G.started=true;
+  syncBots();
+  $("menuerr").textContent="";$("lobbyerr").textContent="";
+  $("lobbytitle").textContent="★ Sala de treino ★";
+  $("codebox").classList.add("hidden");
+  $("btnleave").textContent="Voltar ao menu";
+  showScreen("lobby");
+  updateLobby();
+}
+function startSoloMatch(){
+  if(G.role!=="solo")return;
+  readLobbySettings();syncBots();
+  playerList().forEach(function(pl){pl.frags=0;pl.deaths=0;respawn(pl);});
+  G.mode="playing";G.started=true;G.winner=null;
   playerList().forEach(function(pl){
     pl.anim.px=pl.pos.x;pl.anim.py=pl.pos.y;pl.anim.pz=pl.pos.z;
     pl.anim.wasAlive=true;
@@ -2413,19 +2609,28 @@ function startSolo(){
   });
   enterGameUI();
   spawnFxLocal();
-  toast("Primeiro a "+G.fragLimit+" frags vence! 🏁",2600);
-  feed("Modo treino: "+(playerList().length-1)+" bots na arena 🤖");
+  var bots=playerList().filter(function(pl){return pl.isBot;});
+  toast("Primeiro a "+G.fragLimit+" frags vence! 🏁 Bots: "+diffLabel(),2600);
+  feed("Modo treino: "+bots.length+" bots ("+
+    bots.map(function(b){return classOf(b).icon+" "+classOf(b).name;}).join(" · ")+
+    ") · "+diffLabel()+" 🤖");
+  updateTopbar();
 }
 function createRoom(){
   audio();cleanupNet();clearPlayers();
   if(typeof Peer==="undefined"){$("menuerr").textContent="Biblioteca de rede não carregou. Verifica a ligação à internet.";return;}
-  G.role="host";G.myId="host";G.mode="lobby";G.started=false;
-  G.fragLimit=parseInt($("fraglimit").value,10);
+  G.role="host";G.myId="host";G.mode="lobby";G.started=false;G.winner=null;
+  G.pendingClass=null;
+  readLobbySettings();
   G.roomCode=genCode();
   $("menuerr").textContent="";
+  $("lobbytitle").textContent="★ Sala de espera ★";
+  $("codebox").classList.remove("hidden");
+  $("btnleave").textContent="Sair da sala";
   showScreen("lobby");$("roomcode").textContent="·····";
   $("lobbystatus").textContent="A criar a sala…";$("lobbyerr").textContent="";
   var p=newPlayer("host",myName(),0,false,G.myClass);G.players.host=p;respawn(p);
+  syncBots();
   updateLobby();
   netOpened=false;connectHostPeer(0);
   setTimeout(function(){
@@ -2473,6 +2678,7 @@ function hostDrop(peerId){
   delete G.conns[peerId];
   if(p){
     var name=p.name;removePlayer(peerId);
+    if(G.mode==="lobby")syncBots();
     hostEvent({kind:"leave",name:name});
     sendSnapshot();updateLobby();updateTopbar();
   }
@@ -2486,14 +2692,25 @@ function hostOnData(conn,msg){
     var name=String(msg.name||"Jogador").slice(0,16);
     p=newPlayer(conn.peer,name,freeColor(),false,CLASSES[msg.cls]?msg.cls:"novato");
     G.players[conn.peer]=p;respawn(p);
+    if(G.mode==="lobby")syncBots(); /* bots cedem lugar a humanos */
     conn.send({t:"welcome",id:conn.peer,code:G.roomCode,fragLimit:G.fragLimit,
+      difficulty:G.difficulty,botCount:G.botCount,
       started:G.started&&G.mode==="playing",players:publicPlayers()});
     hostEvent({kind:"join",name:name});
     updateLobby();sendSnapshot();
     return;
   }
   if(!p)return;
-  if(msg.t==="state"){
+  if(msg.t==="class"){
+    if(!CLASSES[msg.cls])return;
+    if(G.mode==="lobby"){
+      setPlayerClass(p,msg.cls);p.hp=classOf(p).hp;p.ammo=magOf(msg.cls);
+      updateLobby();sendSnapshot();
+    }else{
+      p.pendingCls=msg.cls; /* entra no próximo renascimento */
+    }
+  }
+  else if(msg.t==="state"){
     /* light validation: clamp step so nobody teleports across the arena */
     var nx=clamp(+msg.x||0,-ARENA,ARENA),nz=clamp(+msg.z||0,-ARENA,ARENA),ny=clamp(+msg.y||0,0,8);
     var dx=nx-p.pos.x,dz=nz-p.pos.z,d=Math.hypot(dx,dz);
@@ -2517,9 +2734,14 @@ function joinRoom(code){
   if(typeof Peer==="undefined"){$("menuerr").textContent="Biblioteca de rede não carregou. Verifica a ligação à internet.";return;}
   code=(code||"").trim().toUpperCase();
   if(code.length!==5){$("menuerr").textContent="O código tem 5 caracteres. Confirma com quem criou a sala.";return;}
-  G.role="client";G.roomCode=code;G.mode="lobby";G.started=false;
+  G.role="client";G.roomCode=code;G.mode="lobby";G.started=false;G.winner=null;
+  G.pendingClass=null;G.myId=null;
   $("menuerr").textContent="";
+  $("lobbytitle").textContent="★ Sala de espera ★";
+  $("codebox").classList.remove("hidden");
+  $("btnleave").textContent="Sair da sala";
   showScreen("lobby");$("roomcode").textContent=code;
+  applySettingsToUI();syncClassCards();
   $("lobbystatus").textContent="A ligar à sala "+code+"…";$("lobbyerr").textContent="";
   $("lobbyplayers").innerHTML="<li>A ligar…</li>";
   var peer=new Peer({debug:0});G.peer=peer;
@@ -2559,7 +2781,10 @@ function clientOnData(msg){
   if(!msg||!msg.t)return;
   if(msg.t==="welcome"){
     G.myId=msg.id;G.fragLimit=msg.fragLimit;
+    if(DIFFS[msg.difficulty])G.difficulty=msg.difficulty;
+    if(typeof msg.botCount==="number")G.botCount=msg.botCount;
     applySnapshot(msg.players);
+    applySettingsToUI();
     var mine=G.players[G.myId];
     if(mine){me.pos.copy(mine.pos);me.yaw=mine.yaw;me.hp=mine.hp;me.alive=mine.alive;}
     if(msg.started){G.mode="playing";G.started=true;
@@ -2568,6 +2793,13 @@ function clientOnData(msg){
   }
   else if(msg.t==="snap"){applySnapshot(msg.players);updateTopbar();
     if(G.mode==="lobby")updateLobby();}
+  else if(msg.t==="settings"){
+    if(DIFFS[msg.difficulty])G.difficulty=msg.difficulty;
+    if(typeof msg.botCount==="number")G.botCount=msg.botCount;
+    if(msg.fragLimit)G.fragLimit=msg.fragLimit;
+    applySettingsToUI();
+    if(G.mode==="lobby")updateLobby();
+  }
   else if(msg.t==="event"){handleEvent(msg.ev);}
   else if(msg.t==="full"){
     $("lobbyerr").textContent="A sala está cheia (8 jogadores).";
@@ -2575,12 +2807,13 @@ function clientOnData(msg){
   }
 }
 function hostStart(){
+  if(G.role==="solo"){startSoloMatch();return;}
   if(G.role!=="host")return;
-  addBots(parseInt($("botcount").value,10)||0);
+  readLobbySettings();syncBots();
   playerList().forEach(function(p){p.frags=0;p.deaths=0;respawn(p);});
-  G.mode="playing";G.started=true;
+  G.mode="playing";G.started=true;G.winner=null;
   sendSnapshot(); /* posições primeiro: pop de spawn no sítio certo */
-  hostEvent({kind:"start",fragLimit:G.fragLimit});
+  hostEvent({kind:"start",fragLimit:G.fragLimit,difficulty:G.difficulty});
 }
 function cleanupNet(){
   Object.keys(G.conns).forEach(function(id){try{G.conns[id].close();}catch(e){}});
@@ -2590,7 +2823,7 @@ function cleanupNet(){
 }
 function leaveGame(){
   cleanupNet();clearPlayers();
-  G.role=null;G.myId=null;G.mode="menu";G.started=false;G.winner=null;
+  G.role=null;G.myId=null;G.mode="menu";G.started=false;G.winner=null;G.pendingClass=null;
   resetTouch();
   $("hud").classList.add("hidden");$("touch").classList.add("hidden");
   $("board").classList.add("hidden");$("dead").classList.add("hidden");
@@ -2879,8 +3112,11 @@ document.addEventListener("keydown",function(e){
   if(e.code==="Tab"){e.preventDefault();
     if(G.mode==="playing"||G.mode==="ended"){
       boardHeld=true;
-      showBoard("Placar","Primeiro a "+G.fragLimit+" frags",[]);
+      showBoard("Placar","Primeiro a "+G.fragLimit+" frags"+
+        (playerList().some(function(p){return p.isBot;})?" · Bots: "+diffLabel():""),[]);
     }}
+  if(G.mode==="playing"&&(e.code==="Digit1"||e.code==="Digit2"||e.code==="Digit3"))
+    chooseClass(["espiao","novato","brutamontes"][+e.code.slice(-1)-1]);
   if(e.code==="KeyR"&&G.mode==="playing")startReload();
   if((e.code==="KeyF"||e.code==="KeyV")&&G.mode==="playing")tryMelee();
   if(e.code==="Enter"&&G.mode==="playing"&&G.role!=="solo")openChat();
@@ -3229,7 +3465,10 @@ function frame(){
 function syncSens(v){G.sens=parseFloat(v)||1;$("sens").value=G.sens;$("sens2").value=G.sens;}
 $("sens").addEventListener("input",function(){syncSens(this.value);});
 $("sens2").addEventListener("input",function(){syncSens(this.value);});
-$("btnsolo").onclick=startSolo;
+$("btnsolo").onclick=openSoloLobby;
+["difficulty","botcount","fraglimit"].forEach(function(id){
+  $(id).addEventListener("change",onLobbySettingsChange);
+});
 $("btncreate").onclick=createRoom;
 $("btnjoin").onclick=function(){joinRoom($("joincode").value);};
 $("joincode").addEventListener("keydown",function(e){
@@ -3252,13 +3491,11 @@ $("btncopy").onclick=function(){
     document.body.removeChild(t);
   }
 };
-document.querySelectorAll(".classcard").forEach(function(card){
-  card.onclick=function(){
-    G.myClass=card.getAttribute("data-cls");
-    document.querySelectorAll(".classcard").forEach(function(c){
-      c.classList.toggle("sel",c===card);});
-    audio();beep(740,.07,"sine",.10,220);
-  };
+document.querySelectorAll("#classes .classcard").forEach(function(card){
+  card.onclick=function(){chooseClass(card.getAttribute("data-cls"));};
+});
+document.querySelectorAll("#deadclasses .deadclass").forEach(function(card){
+  card.onclick=function(){chooseClass(card.getAttribute("data-cls"));};
 });
 setupTouch();
 (function init(){
