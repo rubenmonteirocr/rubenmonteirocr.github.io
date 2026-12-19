@@ -1,13 +1,25 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="description" content="Arena FPS gratuita no navegador: todos contra todos para 2 a 8 jogadores, com salas por código, três classes e bots com dificuldade ajustável.">
+<meta name="theme-color" content="#29b6f6">
+<link rel="canonical" href="https://rubenmonteirocr.github.io/ffa-showroom/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="FFA SHOWROOM">
+<meta property="og:title" content="FFA SHOWROOM — arena FPS no navegador">
+<meta property="og:description" content="Arena FPS gratuita no navegador: todos contra todos para 2 a 8 jogadores, com salas por código, três classes e bots com dificuldade ajustável.">
+<meta property="og:url" content="https://rubenmonteirocr.github.io/ffa-showroom/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FFA SHOWROOM — arena FPS no navegador">
+<meta name="twitter:description" content="Arena FPS gratuita no navegador: todos contra todos para 2 a 8 jogadores, com salas por código, três classes e bots com dificuldade ajustável.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="icon" href="data:,">
-<title>FFA SHOWROOM</title>
+<title>FFA SHOWROOM — arena FPS no navegador</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#29b6f6;color:#17304d;
@@ -16,6 +28,14 @@
   #gl{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
   button{font:inherit;cursor:pointer}
   input,select{font:inherit}
+  :focus-visible{outline:3px solid #ff3d5e;outline-offset:2px}
+  .btn:focus-visible,.classcard:focus-visible,.deadclass:focus-visible,.tbtn:focus-visible{
+    outline:3px solid #ff3d5e;outline-offset:3px}
+  input[type=text]:focus-visible,select:focus-visible,input[type=range]:focus-visible{
+    outline:3px solid #ff3d5e;outline-offset:2px}
+  .backlink{display:table;margin:12px auto 2px;color:#01579b;font-size:14px;font-weight:800;
+    text-decoration:underline;text-underline-offset:3px;border-radius:8px;padding:4px 8px}
+  .backlink:hover{color:#e65100}
   .hidden{display:none!important}
 
   /* ---------- menu / lobby : portal Flash anos 2000 ---------- */
@@ -45,7 +65,7 @@
   label.f{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#1565c0;
     font-weight:800;margin:14px 0 6px}
   input[type=text]{width:100%;background:#fff;border:3px solid #17304d;border-radius:14px;
-    color:#17304d;padding:11px 14px;font-size:17px;font-weight:700;outline:none;
+    color:#17304d;padding:11px 14px;font-size:17px;font-weight:700;
     box-shadow:inset 0 3px 0 rgba(23,48,77,.12)}
   input[type=text]:focus{border-color:#ff8a00;background:#fffbe9}
   .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -148,7 +168,7 @@
     padding:4px 12px;font-size:14px;font-weight:600;color:#17304d;width:fit-content;max-width:100%}
   #chatinput{position:absolute;left:16px;bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:min(430px,82vw);pointer-events:auto;background:#fff;border:3px solid #fb8c00;
-    border-radius:14px;color:#17304d;padding:11px 14px;font-size:16px;font-weight:600;outline:none}
+    border-radius:14px;color:#17304d;padding:11px 14px;font-size:16px;font-weight:600}
   #dmgvin{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;
     background:radial-gradient(ellipse at center,transparent 40%,rgba(255,45,85,.6) 100%)}
   #dead{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -221,17 +241,17 @@
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
+<canvas id="gl" role="img" aria-label="Arena 3D do FFA SHOWROOM"></canvas>
 <div id="dmgvin"></div>
 
 <!-- HUD -->
 <div id="hud" class="hidden">
   <div id="cross"></div><div id="hitmark"></div>
-  <canvas id="radar" width="236" height="236"></canvas>
+  <canvas id="radar" width="236" height="236" role="img" aria-label="Radar com as posições dos jogadores"></canvas>
   <div id="topbar" class="plate"></div>
   <div id="feed"></div>
   <div id="chatlog"></div>
-  <input id="chatinput" class="hidden" type="text" maxlength="140" placeholder="Mensagem… (Enter envia, Esc cancela)" autocomplete="off">
+  <input id="chatinput" class="hidden" type="text" maxlength="140" placeholder="Mensagem… (Enter envia, Esc cancela)" autocomplete="off" aria-label="Mensagem de chat">
   <div id="vitals" class="plate">
     <div id="hpnum">100</div>
     <div id="hpbar"><div id="hpfill"></div></div>
@@ -263,11 +283,11 @@
 
 <!-- touch controls -->
 <div id="touch" class="hidden">
-  <div id="joy"><div id="joynub"></div></div>
-  <button class="tbtn" id="btnfire">FOGO</button>
-  <button class="tbtn" id="btnjump">SALTA</button>
-  <button class="tbtn" id="btnreload">R</button>
-  <button class="tbtn" id="btnmelee" style="right:112px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:62px;height:62px">👊</button>
+  <div id="joy" role="img" aria-label="Joystick para andar"><div id="joynub"></div></div>
+  <button type="button" class="tbtn" id="btnfire" aria-label="Disparar">FOGO</button>
+  <button type="button" class="tbtn" id="btnjump" aria-label="Saltar">SALTA</button>
+  <button type="button" class="tbtn" id="btnreload" aria-label="Recarregar">R</button>
+  <button class="tbtn" id="btnmelee" aria-label="Corpo a corpo" style="right:112px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:62px;height:62px">👊</button>
 </div>
 
 <!-- MENU -->
@@ -306,6 +326,7 @@
     ⚪ Todos os jogadores são <b>cinza</b> contra a arena colorida — distingue-os pela silhueta: balaclava, chapéu ou careca com minigun<br>
     🏟️ O palco central dá as melhores linhas — e deixa-te exposto a toda a gente
   </div>
+  <a class="backlink" href="https://rubenmonteirocr.github.io/">← rubenmonteirocr.github.io</a>
 </div></div>
 
 <!-- LOBBY -->
