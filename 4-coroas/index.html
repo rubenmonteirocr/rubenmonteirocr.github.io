@@ -117,7 +117,7 @@ body {
   window.fetch = async function (url, opts) {
     const u = String(url);
     if (u.endsWith('index.wasm')) {
-      const bytes = await loadB64('index.wasm', 5);
+      const bytes = await loadB64('index.wasm', 12);
       return new Response(bytes, {headers: {'Content-Type': 'application/wasm'}});
     }
     if (u.endsWith('index.pck')) {
