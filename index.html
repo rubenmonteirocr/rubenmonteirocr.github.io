@@ -238,6 +238,9 @@
     .contact-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
     .contact-card h3{margin:0 0 6px;font-size:.85rem;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
     .contact-card p{margin:0;font-size:1.02rem;word-break:break-word}
+    .support-card{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .support-card h3{margin:0}
+    .support-card p{font-size:1rem}
 
     footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
     .foot-in{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -301,7 +304,7 @@
       .wrap{max-width:none;margin:0;padding:0}
 
       /* Esconder navegação, botões e decoração */
-      header.nav,.cta,.theme-btn,button,.kicker,.facts,.card h3 svg,.hero::before{
+      header.nav,.cta,.theme-btn,button,.kicker,.facts,.card h3 svg,.hero::before,.support-card{
         display:none!important;
       }
 
@@ -748,6 +751,10 @@
           <h3 data-i18n="contactLocation">Localização</h3>
           <p>Esmoriz, Portugal</p>
         </article>
+        <article class="contact-card support-card">
+          <h3 data-i18n="contactSupport">Apoio</h3>
+          <p><a href="https://www.buymeacoffee.com/rubenmonteirocr" target="_blank" rel="noopener noreferrer" data-i18n="bmcLink">☕ Oferece-me um café ↗</a></p>
+        </article>
       </div>
     </section>
   </main>
@@ -863,7 +870,9 @@
         languagesTitle: 'Languages', interestsTitle: 'Interests',
         langPortuguese: 'Portuguese', langNative: 'Native',
         langEnglish: 'English', langFluent: 'Fluent',
-        contactLocation: 'Location'
+        contactLocation: 'Location',
+        contactSupport: 'Support',
+        bmcLink: '☕ Buy me a coffee ↗'
       };
 
       /* Etiquetas (tags/interesses) traduzidas pelo texto original */
