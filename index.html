@@ -391,6 +391,10 @@
       .project .plink a[href="https://rubenmonteirocr.github.io/ffa-showroom/"]::after{
         content:" (rubenmonteirocr.github.io/ffa-showroom)";color:var(--muted);font-size:.92em;
       }
+      /* URL do PARAÍSO DOS COMPONENTES legível em papel junto à ligação do projeto */
+      .project .plink a[href="https://rubenmonteirocr.github.io/paraiso-dos-componentes/"]::after{
+        content:" (rubenmonteirocr.github.io/paraiso-dos-componentes)";color:var(--muted);font-size:.92em;
+      }
 
       /* Idiomas e interesses */
       .two{grid-template-columns:1fr 1.4fr;gap:14pt;break-inside:avoid}
@@ -591,6 +595,25 @@
             <li>Questionário de 5 etapas</li><li>Pontuação em 6 eixos</li><li>Stock real</li><li>PDF</li><li>PT/EN</li>
           </ul>
           <p class="plink"><a href="https://freedomoutdoor.pt/provador" target="_blank" rel="noopener noreferrer">freedomoutdoor.pt/provador ↗</a></p>
+        </article>
+
+        <article class="project">
+          <div>
+            <p class="kind" data-i18n="paraisoKind">Comparador de preços · Website</p>
+            <h3>PARAÍSO DOS COMPONENTES</h3>
+          </div>
+          <p class="desc" data-i18n="paraisoDesc">
+            Comparador português de telemóveis, tablets, relógios inteligentes e componentes
+            de PC, com preços com e sem portes em lojas em Portugal. Um questionário
+            recomenda o telemóvel mais indicado e duas alternativas, com ficha técnica e
+            justificação; inclui ainda catálogos pesquisáveis, builds completas por
+            orçamento e um PC Builder com verificação de compatibilidade. Portes
+            desconhecidos aparecem como «por confirmar», nunca como zero.
+          </p>
+          <ul class="tags">
+            <li>162 telemóveis</li><li>Questionário</li><li>PC Builder</li><li>Preços com/sem portes</li><li>SEO</li>
+          </ul>
+          <p class="plink"><a href="https://rubenmonteirocr.github.io/paraiso-dos-componentes/" target="_blank" rel="noopener noreferrer" data-i18n="openParaiso">Abrir PARAÍSO DOS COMPONENTES ↗</a></p>
         </article>
 
         <article class="project">
@@ -823,6 +846,14 @@
           '(445 products evaluated, as advertised). It returns a single explained ' +
           'recommendation, with an assessment, alternatives, size stock checking and PDF ' +
           'export. Available in Portuguese and English.',
+        paraisoKind: 'Price comparison · Website',
+        paraisoDesc: 'Portuguese comparison site for phones, tablets, smartwatches and PC ' +
+          'components, with prices with and without shipping from shops in Portugal. A ' +
+          'questionnaire recommends the best-fit phone plus two alternatives, with full ' +
+          'specs and reasoning; it also includes searchable catalogues, complete builds ' +
+          'by budget and a PC Builder with compatibility checking. Unknown shipping is ' +
+          'shown as “to be confirmed”, never as zero.',
+        openParaiso: 'Open PARAÍSO DOS COMPONENTES ↗',
         totiKind: 'Narrative horror game · Browser',
         totiDesc: 'Narrative horror game playable entirely in the browser, in board-game ' +
           'format: a path of spaces over worn cardboard, physical choice and status cards, ' +
@@ -892,6 +923,9 @@
         '22 missões': '22 missions',
         'Dia/noite': 'Day/night',
         'FFA e 2v2': 'FFA and 2v2',
+        '162 telemóveis': '162 phones',
+        'Questionário': 'Questionnaire',
+        'Preços com/sem portes': 'Prices with/without shipping',
         'Automação': 'Automation',
         'Desenvolvimento de jogos': 'Game development',
         'IA local': 'Local AI'
