@@ -1,0 +1,40 @@
+name: PARAISO dados hora em hora
+
+on:
+  schedule:
+    - cron: "45 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/paraiso-dados.yml"
+      - ".github/scripts/paraiso_refresh.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paraiso-dados
+  cancel-in-progress: false
+
+jobs:
+  republicar-dados:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reverificar ofertas mais antigas e atualizar overrides
+        run: python3 .github/scripts/paraiso_refresh.py
+      - name: Publicar só os dados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add paraiso-dos-componentes/assets/overrides.js
+          if git diff --cached --quiet; then
+            echo "Sem alterações nos dados."
+            exit 0
+          fi
+          git commit -m "PARAISO: dados republicados (GitHub Actions)"
+          git pull --rebase origin main
+          git push origin main
