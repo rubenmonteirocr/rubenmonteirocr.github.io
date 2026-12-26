@@ -126,8 +126,15 @@ def main():
     raw = OVERRIDES.read_text(encoding="utf-8")
     data = json.loads(raw.split("=", 1)[1].strip().rstrip(";"))
     offers = data["offers"]
-    order = sorted(range(len(offers)), key=lambda i: offers[i][4])
-    batch_idx = order[:BATCH]
+    # Rotate the window every hour instead of always taking the oldest:
+    # blocked offers keep their old checkedAt, so "200 oldest" retries the
+    # same blocked batch forever and never reaches the rest of the catalogue.
+    # A rotating window covers every offer roughly every len/BATCH hours,
+    # while checkedAt stays honest (only bumped on a confirmed price).
+    epoch_hour = int(datetime.now(timezone.utc).timestamp() // 3600)
+    start = (epoch_hour * BATCH) % len(offers) if offers else 0
+    batch_idx = [(start + offset) % len(offers)
+                 for offset in range(min(BATCH, len(offers)))]
     with ThreadPoolExecutor(max_workers=10) as pool:
         results = list(pool.map(check, [offers[i] for i in batch_idx]))
     updated = 0
@@ -135,10 +142,13 @@ def main():
         if ok:
             offers[idx] = offer
             updated += 1
-    data["publishedAt"] = now_iso()
-    OVERRIDES.write_text(
-        "window.__PARAISO_OVERRIDES__=" + json.dumps(data, ensure_ascii=False) + ";\n",
-        encoding="utf-8")
+    if updated:
+        # Only move publishedAt when prices actually changed; a fresh
+        # timestamp over unchanged data would claim a refresh that did not happen.
+        data["publishedAt"] = now_iso()
+        OVERRIDES.write_text(
+            "window.__PARAISO_OVERRIDES__=" + json.dumps(data, ensure_ascii=False) + ";\n",
+            encoding="utf-8")
     print(f"checked={len(batch_idx)} updated={updated} "
           f"blocked_or_unparsed={len(batch_idx) - updated} "
           f"publishedAt={data['publishedAt']} total={len(offers)}")
